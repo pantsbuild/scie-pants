@@ -45,7 +45,7 @@ version = "3.11.18"
 [[lift.interpreters]]
 id = "cpython312"
 provider = "PythonBuildStandalone"
-release = "20261026"
+release = "20261215"
 lazy = true
 version = "3.12.16"
 

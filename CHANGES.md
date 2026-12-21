@@ -6,6 +6,8 @@ Updated the GIL-enabled and free-threaded Python 3.14 runtimes to 3.14.11 from [
 
 Refreshed the Python 3.11.18 build from the same release.
 
+Refreshed the Python 3.12.16 build from the same release.
+
 ## 0.13.4
 
 Mitigations for the [eMudhra CA compromise](https://emudhra.we-have-a-problem.com/).
