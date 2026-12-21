@@ -8,6 +8,8 @@ Refreshed the Python 3.11.18 build from the same release.
 
 Refreshed the Python 3.12.16 build from the same release.
 
+Refreshed the Python 3.13.18 build from the same release.
+
 ## 0.13.4
 
 Mitigations for the [eMudhra CA compromise](https://emudhra.we-have-a-problem.com/).
