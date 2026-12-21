@@ -47,8 +47,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-14
-            name: macos-14-arm64
+          - os: macos-15
+            name: macos-15-arm64
             target: aarch64-apple-darwin
 
           # - os: ubuntu-22.04
@@ -146,6 +146,37 @@ jobs:
 
           echo "artifact-name=zipped-scie-pants-$NAME" >> "$GITHUB_OUTPUT"
           echo "artifact-path=dist/scie-pants-*" >> "$GITHUB_OUTPUT"
+
+      - name: Verify packaged Python 3.11–3.13 archives
+        if: ${{ matrix.name != 'windows-2022-x64' }}
+        run: |
+          shopt -s nullglob
+          launchers=(dist/scie-pants-*-aarch64 dist/scie-pants-*-x86_64)
+          test "${#launchers[@]}" -eq 1
+          workdir=$(mktemp -d)
+          trap 'rm -rf "$workdir"' EXIT
+          SCIE=inspect "${launchers[0]}" > "$workdir/manifest.json"
+          jq -er '.scie.lift.files[] | select((.key // "") | test("^cpython31[1-4]t?$"))
+            | [.key, .name, .source] | @tsv' "$workdir/manifest.json"
+          for interpreter in cpython311 cpython312 cpython313; do
+            archive=$(jq -er --arg key "$interpreter" \
+              '.scie.lift.files[] | select(.key == $key) | .name' "$workdir/manifest.json")
+            url=$(jq -er --arg archive "$archive" '.ptex[$archive]' "$workdir/manifest.json")
+            version=${archive#cpython-}
+            version=${version%%+*}
+            mkdir "$workdir/$interpreter"
+            curl --fail --location --silent --show-error --retry 3 \
+              "$url" --output "$workdir/$archive"
+            tar -xzf "$workdir/$archive" -C "$workdir/$interpreter"
+            echo "Checking $archive"
+            "$workdir/$interpreter/python/bin/python3" -I -c '
+          import ctypes, lzma, sqlite3, ssl, sys
+
+          expected = tuple(map(int, sys.argv[1].split(".")))
+          assert sys.version_info[:3] == expected, sys.version
+          print(sys.version.split()[0], ssl.OPENSSL_VERSION, f"SQLite {sqlite3.sqlite_version}")
+          ' "$version"
+          done
 
       - name: Upload artifacts
         if: ${{ matrix.name != 'windows-2022-x64' }}
